@@ -1,0 +1,29 @@
+name: Code Quality
+
+on: [push, pull_request]
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_DB: proyecto_autenticacion
+          POSTGRES_USER: app_auth
+          POSTGRES_PASSWORD: ClaveSegura123!
+        ports:
+          - 5432:5432
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configurar PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: pdo_pgsql
+      - name: Instalar dependencias
+        run: composer install --no-interaction --prefer-dist
+      - name: Ejecutar Pint
+        run: vendor/bin/pint --test
+      - name: Ejecutar PHPStan
+        run: vendor/bin/phpstan analyse
